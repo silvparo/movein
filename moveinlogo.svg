@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Ebene_2" data-name="Ebene 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #ff5f5f;
+      }
+    </style>
+  </defs>
+  <g id="Ebene_1-2" data-name="Ebene 1">
+    <rect class="cls-2" width="45" height="45"/>
+    <polygon class="cls-1" points="36 22.5 36 36 9 36 9 22.5 22.5 9 36 22.5"/>
+    <path class="cls-2" d="M27.93,24.75c0,.81-.31,1.63-.93,2.25l-4.5,4.5-4.5-4.5c-.62-.62-.93-1.44-.93-2.25s.31-1.63.93-2.25,1.44-.93,2.25-.93,1.63.31,2.25.93c.62-.62,1.44-.93,2.25-.93s1.63.31,2.25.93S27.93,23.94,27.93,24.75Z"/>
+  </g>
+</svg>

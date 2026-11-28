@@ -282,6 +282,16 @@ html{scroll-padding-top:var(--header-height);scrollbar-gutter:auto;overscroll-be
  #landing > nav .navright > *,#appnav .appactions > *{flex-shrink:0;}
 }
 </style>
+<style id="membership-column-style">
+:is(#plus,#privateplus) .comparison :is(th,td):nth-child(n+3){background:#FF5F5F!important;color:#FFFFFF!important;border-color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison :is(th,td):nth-child(n+3) :is(small,strong,.yes,.no){color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison .purchase td:nth-child(n+3) .btn{background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison .purchase td:nth-child(n+3) .btn:hover:not(:disabled){background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important}
+</style>
+<style id="auth-navigation-layer">
+#login,#signup{z-index:60}
+body:has(:is(#login,#signup).open) #landing > nav{visibility:hidden;pointer-events:none}
+</style>
 </head>
 <body>
 <div id="landing">
@@ -326,7 +336,8 @@ html{scroll-padding-top:var(--header-height);scrollbar-gutter:auto;overscroll-be
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let loggedIn=false;
-function openLogin(){document.getElementById('login').classList.add('open')}
+function resetLandingMenu(){const nav=document.querySelector("#landing > nav");const toggle=nav?.querySelector(".mobile-menu-toggle");nav?.classList.remove("menu-expanded");toggle?.setAttribute("aria-expanded","false");toggle?.setAttribute("aria-label","Open menu");}
+function openLogin(){resetLandingMenu();document.getElementById('login').classList.add('open')}
 function closeLogin(){document.getElementById('login').classList.remove('open')}
 function enterApp(){loggedIn=true;loadDiscoveryPreferences();document.getElementById('landing').hidden=true;document.getElementById('appnav').hidden=false;window.scrollTo(0,0);openSwipe()}
 function hidePrivate(){document.getElementById('accountview').hidden=true;document.getElementById('membershipview').hidden=true}
@@ -345,7 +356,7 @@ const steps=[
 ]
 let step=0, data={}, selected={2:[]};
 const countries=["Switzerland","Germany","Austria","France","Italy","United Kingdom","United States","Canada","Australia","Netherlands","Belgium","Spain","Portugal","Sweden","Norway","Denmark","Finland","Ireland","Japan","Other"];
-function openWizard(role){if(role===0||role===1)selected[2]=[role];document.getElementById('signup').classList.add('open');step=0;renderStep()}
+function openWizard(role){resetLandingMenu();if(role===0||role===1)selected[2]=[role];document.getElementById('signup').classList.add('open');step=0;renderStep()}
 function closeWizard(){document.getElementById('signup').classList.remove('open')}
 document.getElementById('signup').addEventListener('click',function(e){if(e.target===this)closeWizard()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('signup').classList.contains('open'))closeWizard()});

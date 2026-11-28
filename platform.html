@@ -149,7 +149,7 @@ nav,#appnav{background:#FFFFFF;padding:18px max(max(16px, 5vw), 16px);box-shadow
 
 #swipe .discover-avatar{width:min(280px,max(max(240px, 75vw), 240px));height:min(280px,max(max(240px, 75vw), 240px));border-radius:50%;border:2px solid #FF5F5F;overflow:hidden;display:grid;place-items:center;background:#FFFFFF;color:#FF5F5F;font-size:48px;font-weight:700;margin:0 auto 14px;position:relative}#swipe .discover-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}#swipe .discover-avatar img[hidden]{display:none!important}#swipe .profilebadge{text-align:center}
 
-#privateplus .comparison .purchase .btn:disabled,#privateplus .comparison .purchase .btn:disabled:hover{background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important;opacity:1;cursor:default;transform:none}
+:is(#plus,#privateplus) .comparison .purchase .btn:disabled,:is(#plus,#privateplus) .comparison .purchase .btn:disabled:hover{background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important;opacity:1;cursor:default;transform:none}
 #chatview .matchitem{width:100%;border:1px solid #FF5F5F;background:#FFFFFF;color:#FF5F5F;text-align:left;margin-bottom:8px}#chatview .matchitem.active,#chatview .matchitem:hover{background:#FF5F5F;color:#FFFFFF}#chatview .matchitem.active small,#chatview .matchitem:hover small{color:#FFFFFF}.reviewmini,.reviewavatar{display:grid;place-items:center;border:1px solid #FF5F5F;border-radius:50%;background:#FFFFFF;color:#FF5F5F;overflow:hidden;flex-shrink:0}.reviewmini{width:48px;height:48px;font-size:22px}.reviewavatar{width:min(280px,max(max(240px, 75vw), 240px));height:min(280px,max(max(240px, 75vw), 240px));margin:0 auto 16px;font-size:54px}.reviewavatar img{width:100%;height:100%;object-fit:cover}.reviewprofile{padding:24px;text-align:center}.reviewgallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}.reviewgallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}.reviewactions{display:flex;gap:12px;position:sticky;bottom:0;background:#FFFFFF;padding:16px 0;border-top:1px solid #FF5F5F}.reviewactions button{flex:1}.reviewcontact{padding:20px 0}.reviewprofile p{margin:8px 0}@media(max-width:600px){.reviewgallery{grid-template-columns:1fr}.reviewprofile{padding:16px}}
 
 #chatview .matchitem.active,#chatview .matchitem:hover{background:#FF5F5F!important;color:#FFFFFF!important}#chatview .matchitem.active strong,#chatview .matchitem:hover strong,#chatview .matchitem.active small,#chatview .matchitem:hover small{color:#FFFFFF!important}#chatview .reviewprofile,#chatview .reviewprofile h2,#chatview .reviewprofile h3,#chatview .reviewprofile p{color:#FF5F5F!important}#chatview .chatmain,#chatview .reviewprofile{background:#FFFFFF}#chatview .reviewactions .secondary:hover,#chatview .reviewcontact .secondary:hover{background:#FF5F5F;color:#FFFFFF}
@@ -293,10 +293,10 @@ select:focus, textarea:focus {
 #accountdetails .profile-photo-editor{align-items:flex-start}
 @media(max-width:800px){#accountview.privatepanel{width:calc(100% - 32px);padding-top:calc(var(--header-height) + 20px)}}
 </style><style id="paid-column-colors">
-#privateplus .comparison :is(th,td):nth-child(n+3){background:#FF5F5F!important;color:#FFFFFF!important;border-color:#FFFFFF!important}
-#privateplus .comparison :is(th,td):nth-child(n+3) :is(small,strong,.yes,.no){color:#FFFFFF!important}
-#privateplus .comparison .purchase td:nth-child(n+3) .btn{background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important}
-#privateplus .comparison .purchase td:nth-child(n+3) .btn:hover:not(:disabled){background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison :is(th,td):nth-child(n+3){background:#FF5F5F!important;color:#FFFFFF!important;border-color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison :is(th,td):nth-child(n+3) :is(small,strong,.yes,.no){color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison .purchase td:nth-child(n+3) .btn{background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important}
+:is(#plus,#privateplus) .comparison .purchase td:nth-child(n+3) .btn:hover:not(:disabled){background:#FFFFFF!important;color:#FF5F5F!important;border-color:#FFFFFF!important}
 </style><style>
 .mobile-menu-toggle{display:none}
 @media(max-width:800px){
@@ -375,6 +375,10 @@ html{scroll-padding-top:var(--header-height);scrollbar-gutter:auto;overscroll-be
  #landing > nav .navright > *,#appnav .appactions > *{flex-shrink:0;}
 }
 </style>
+<style id="auth-navigation-layer">
+#login,#signup{z-index:60}
+body:has(:is(#login,#signup).open) #landing > nav{visibility:hidden;pointer-events:none}
+</style>
 </head>
 <body>
 <div id="landing" hidden>
@@ -419,7 +423,8 @@ html{scroll-padding-top:var(--header-height);scrollbar-gutter:auto;overscroll-be
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let loggedIn=false;
-function openLogin(){document.getElementById('login').classList.add('open')}
+function resetLandingMenu(){const nav=document.querySelector("#landing > nav");const toggle=nav?.querySelector(".mobile-menu-toggle");nav?.classList.remove("menu-expanded");toggle?.setAttribute("aria-expanded","false");toggle?.setAttribute("aria-label","Open menu");}
+function openLogin(){resetLandingMenu();document.getElementById('login').classList.add('open')}
 function closeLogin(){document.getElementById('login').classList.remove('open')}
 function enterApp(){loggedIn=true;loadDiscoveryPreferences();document.getElementById('landing').hidden=true;document.getElementById('appnav').hidden=false;window.scrollTo(0,0);openSwipe()}
 function hidePrivate(){document.getElementById('accountview').hidden=true;document.getElementById('membershipview').hidden=true}
@@ -438,7 +443,7 @@ const steps=[
 ]
 let step=0, data={}, selected={2:[]};
 const countries=["Switzerland","Germany","Austria","France","Italy","United Kingdom","United States","Canada","Australia","Netherlands","Belgium","Spain","Portugal","Sweden","Norway","Denmark","Finland","Ireland","Japan","Other"];
-function openWizard(role){if(role===0||role===1)selected[2]=[role];document.getElementById('signup').classList.add('open');step=0;renderStep()}
+function openWizard(role){resetLandingMenu();if(role===0||role===1)selected[2]=[role];document.getElementById('signup').classList.add('open');step=0;renderStep()}
 function closeWizard(){document.getElementById('signup').classList.remove('open')}
 document.getElementById('signup').addEventListener('click',function(e){if(e.target===this)closeWizard()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('signup').classList.contains('open'))closeWizard()});

@@ -181,6 +181,13 @@ html{scrollbar-gutter:stable;}
 #chatview .reviewcontact .contactemail span{font-size:12px}
 #chatview .reviewcontact .btn{display:inline-block;text-decoration:none}
 .reviewcontact .unmatchbtn{display:block;margin:12px auto 0;}
+
+#swipe .swipebody > .swipeactions{gap:24px;padding:5px 16px calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid #FF5F5F;}
+#swipe .swipeactions button{width:68px;height:68px;flex:0 0 68px;transition:transform 140ms ease;touch-action:manipulation;}
+@media(hover:hover){#swipe .swipeactions button:hover{transform:scale(1.07)}}
+#swipe .swipeactions button:active{transform:scale(.85)}
+#swipe .swipebody{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));}
+@media(prefers-reduced-motion:reduce){#swipe .swipeactions button{transition:none}}
 </style>
 <style>
 #accountview .dualrange{height:36px;background:none;position:relative;--lo:0%;--hi:100%}
@@ -348,8 +355,13 @@ async function photoUrls(id){const rows=checked(await db.rpc('get_profile_photos
 async function loadRealUser(user){const p=checked(await db.from('profiles').select('*').eq('id',user.id).maybeSingle());if(!p){data={email:user.email};openWizard();throw Error('Complete your profile to continue.');}const pref=checked(await db.from('preferences').select('*').eq('user_id',user.id).single());data={name:p.name,email:user.email,age:String(p.age),gender:p.gender[0].toUpperCase()+p.gender.slice(1),country:p.country,city:p.city,role:[steps[2].choices[p.housing_role==='offering_home'?1:0][0]],discoveryPreferences:{min:pref.min_age,max:pref.max_age,country:pref.preferred_country||'',gender:pref.preferred_gender==='all'?'':pref.preferred_gender[0].toUpperCase()+pref.preferred_gender.slice(1)},...await photoUrls(user.id)};selected[2]=[p.housing_role==='offering_home'?1:0];enterApp();}
 async function realLogin(){if(busy)return;busy=true;try{const r=checked(await db.auth.signInWithPassword({email:document.getElementById('loginemail').value,password:document.getElementById('loginpassword').value}));closeLogin();await loadRealUser(r.user);}catch(e){alert(e.message||String(e));}finally{busy=false;}}
 const oldLogout=logout;logout=async function(){try{checked(await db.auth.signOut());data={};selected={2:[]};oldLogout();}catch(e){alert(e.message);}};
-const oldSwipe=openSwipe;openSwipe=async function(){oldSwipe();if(!loggedIn)return;try{const rows=checked(await db.rpc('get_discover_profiles'));profiles.splice(0,profiles.length,...await Promise.all(rows.map(async p=>({id:p.id,name:p.name+', '+p.age,gender:p.gender[0].toUpperCase()+p.gender.slice(1),location:p.city+', '+p.country,role:steps[2].choices[p.housing_role==='offering_home'?1:0][0],...await photoUrls(p.id)}))));pi=0;showProfile();}catch(e){alert(e.message);}};
-async function realDecision(decision){if(!currentDiscoverProfile||busy)return;busy=true;try{checked(await db.rpc('submit_decision',{p_target:currentDiscoverProfile.id,p_decision:decision}));await openSwipe();}catch(e){alert(e.message);}finally{busy=false;}}
+const oldSwipe=openSwipe;
+let discoveryEpoch=0, pendingDecision=false;
+const photoCache=new Map();
+function warmProfile(p){if(!p)return Promise.resolve();if(photoCache.has(p.id))return photoCache.get(p.id);const task=photoUrls(p.id).then(photos=>{Object.assign(p,photos);for(const src of [photos.photoPreview,...photos.homePhotos].filter(Boolean)){const img=new Image();img.src=src;}if(currentDiscoverProfile===p&&document.getElementById('swipe').classList.contains('open'))showProfile();}).catch(e=>{photoCache.delete(p.id);console.warn(e);});photoCache.set(p.id,task);return task;}
+function warmNext(){for(let i=0;i<Math.min(4,profiles.length);i++)warmProfile(profiles[(pi+i)%profiles.length]);}
+openSwipe=async function(){if(!loggedIn){oldSwipe();return;}const epoch=++discoveryEpoch;profiles.length=0;photoCache.clear();oldSwipe();const empty=document.getElementById('discoverEmpty');const original=empty.textContent;empty.textContent='Loading profiles…';try{const rows=checked(await db.rpc('get_discover_profiles'));if(epoch!==discoveryEpoch)return;profiles.splice(0,profiles.length,...rows.map(p=>({id:p.id,name:p.name+', '+p.age,gender:p.gender[0].toUpperCase()+p.gender.slice(1),location:p.city+', '+p.country,role:steps[2].choices[p.housing_role==='offering_home'?1:0][0],homePhotos:[]})));pi=0;showProfile();warmNext();}catch(e){alert(e.message);}finally{empty.textContent=original;}};
+async function realDecision(decision){if(!currentDiscoverProfile||pendingDecision||busy)return;const candidate=currentDiscoverProfile,epoch=discoveryEpoch,oldIndex=profiles.indexOf(candidate);if(oldIndex<0)return;pendingDecision=true;const button=document.querySelector(decision==='like'?'.swipeactions .like':'.swipeactions button:first-child');if(button&& !matchMedia('(prefers-reduced-motion: reduce)').matches)button.animate([{transform:'scale(0.83)'},{transform:'scale(1.13)',offset:0.55},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});profiles.splice(oldIndex,1);if(decision==='dislike')profiles.push(candidate);pi=0;showProfile();warmNext();try{checked(await db.rpc('submit_decision',{p_target:candidate.id,p_decision:decision}));}catch(e){if(epoch===discoveryEpoch){const i=profiles.indexOf(candidate);if(i>=0)profiles.splice(i,1);profiles.unshift(candidate);pi=0;showProfile();warmNext();}alert(e.message);}finally{pendingDecision=false;}}
 likeProfile=()=>realDecision('like');skipProfile=()=>realDecision('dislike');
 let liveMatches=[], matchEpoch=0;
 const escMatch=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
